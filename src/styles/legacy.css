@@ -1,0 +1,52 @@
+/* Keep these names until the components that use them have been updated. */
+:root {
+    --theme-color: var(--page-bg);
+    --link-hover-site-header: var(--link-hover);
+
+    /* Header and banner */
+    --site-banner-height: 145px;
+    --site-banner-compact-height: 115px;
+    --site-toolbar-min-height: 3rem;
+    --site-toolbar-background: linear-gradient(90deg, #46528c 0%, #535f97 55%, #6571a4 100%);
+    --site-toolbar-border: #394572;
+    --site-toolbar-shadow:
+        inset 0 1px rgb(255 255 255 / 16%),
+        inset 0 -1px rgb(25 31 66 / 24%);
+    --site-toolbar-text: #f4f5fb;
+    --site-toolbar-text-hover: #ffffff;
+    --site-toolbar-icon-size: 1rem;
+
+    /* Theme buttons */
+    --theme-active-bg: #cbd0d5;
+    --theme-active-text: #171a1e;
+    --theme-controls-gap: 2px;
+    --theme-controls-padding: 4px;
+    --theme-controls-radius: 5px;
+    --theme-controls-bg: rgb(20 27 59 / 22%);
+    --theme-control-radius: 4px;
+    --theme-control-border: 0;
+    --theme-control-bg: transparent;
+    --theme-control-shadow: none;
+    --theme-control-padding: var(--space-none);
+    --theme-control-line-height: 1;
+    --theme-control-text: #e5e8f4;
+    --theme-control-hover-bg: color-mix(in srgb, var(--link-hover) 18%, transparent);
+    --theme-control-hover-text: var(--link-hover);
+    --theme-control-selected-bg: #e7e9f2;
+    --theme-control-selected-text: var(--site-toolbar-border);
+    --theme-control-selected-shadow:
+        inset 1px 1px 0 rgb(255 255 255 / 70%),
+        inset -1px -1px 0 rgb(25 31 66 / 35%);
+    --theme-control-focus: var(--link-hover);
+    --theme-control-focus-width: 2px;
+    --theme-control-focus-offset: 1px;
+}
+
+:root[data-theme="light"] {
+    --theme-active-bg: #4d6799;
+    --theme-active-text: #ffffff;
+}
+
+@media (max-width: 38rem) {
+    :root { --site-banner-height: var(--site-banner-compact-height); }
+}
