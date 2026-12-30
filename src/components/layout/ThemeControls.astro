@@ -1,180 +1,93 @@
-<theme-controls class="theme-controls" aria-label="Site controls">
-    <a
-        class="theme-control"
-        href="https://github.com/atl97853"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Open GitHub profile"
-        title="GitHub"
-    >
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-github" viewBox="0 0 16 16">
-            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
+<div class="theme-controls" role="group" aria-label="Site controls">
+    <a href="https://github.com/atl97853" target="_blank" rel="noopener noreferrer"
+       aria-label="Open GitHub profile" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8" />
         </svg>
     </a>
 
-    <button
-        class="theme-control"
-        type="button"
-        data-theme-value="dark"
-        aria-label="Use dark theme"
-        aria-pressed="false"
-        title="Dark theme"
-    >
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path
-                fill="currentColor"
-                d="M20.4 15.3A8.5 8.5 0 0 1 8.7 3.6 9 9 0 1 0 20.4 15.3Z"
-            />
+    <button type="button" data-theme-value="dark" title="Dark theme"
+            aria-label="Use dark theme" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.4 15.3A8.5 8.5 0 0 1 8.7 3.6 9 9 0 1 0 20.4 15.3Z" />
         </svg>
     </button>
 
-    <button
-        class="theme-control"
-        type="button"
-        data-theme-value="light"
-        aria-label="Use light theme"
-        aria-pressed="false"
-        title="Light theme"
-    >
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path
-                fill="currentColor"
-                d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5h1v3h-2V2h1Zm0 17h1v3h-2v-3h1ZM2 11h3v2H2v-2Zm17 0h3v2h-3v-2ZM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4-2.1-2.1Zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4-2.1-2.1Zm0-11.4 2.1-2.1 1.4 1.4-2.1 2.1-1.4-1.4ZM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1-1.4-1.4Z"
-            />
+    <button type="button" data-theme-value="light" title="Light theme"
+            aria-label="Use light theme" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5h1v3h-2V2h1Zm0 17h1v3h-2v-3h1ZM2 11h3v2H2v-2Zm17 0h3v2h-3v-2ZM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4-2.1-2.1Zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4-2.1-2.1Zm0-11.4 2.1-2.1 1.4 1.4-2.1 2.1-1.4-1.4ZM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1-1.4-1.4Z" />
         </svg>
     </button>
-</theme-controls>
+</div>
 
-{/*
- * BaseLayout applies the saved or system theme before the first paint.
- * This component handles theme changes, persists the selection, and
- * synchronizes the buttons' aria-pressed states when it initializes.
- */}
 <script>
-    const STORAGE_KEY = "site-theme";
+    const root = document.documentElement;
+    const buttons = document.querySelectorAll<HTMLButtonElement>(".theme-controls button");
 
-    type Theme = "dark" | "light";
-
-    function isTheme(value: string | undefined): value is Theme {
-        return value === "dark" || value === "light";
+    function updateButtons() {
+        for (const button of buttons) {
+            const selected = button.dataset.themeValue === root.dataset.theme;
+            button.setAttribute("aria-pressed", String(selected));
+        }
     }
 
-    class ThemeControlsElement extends HTMLElement {
-        private handleClick = (event: Event) => {
-            const target = event.target;
+    updateButtons();
+    for (const button of buttons) {
+        button.addEventListener("click", () => {
+            const theme = button.dataset.themeValue;
+            if (theme !== "dark" && theme !== "light") return;
 
-            if (!(target instanceof Element)) return;
-
-            const button = target.closest<HTMLButtonElement>(
-                "[data-theme-value]",
-            );
-
-            const theme = button?.dataset.themeValue;
-
-            if (!isTheme(theme)) return;
-
-            this.setTheme(theme);
-        };
-
-        connectedCallback() {
-            this.addEventListener("click", this.handleClick);
-
-            const theme = document.documentElement.dataset.theme;
-
-            this.sync(isTheme(theme) ? theme : "dark");
-        }
-
-        disconnectedCallback() {
-            this.removeEventListener("click", this.handleClick);
-        }
-
-        private setTheme(theme: Theme) {
-            document.documentElement.dataset.theme = theme;
-            this.sync(theme);
+            root.dataset.theme = theme;
+            updateButtons();
 
             try {
-                localStorage.setItem(STORAGE_KEY, theme);
+                localStorage.setItem("site-theme", theme);
             } catch {
-                // The selected theme still works for the current page.
+                // The theme still works when storage is blocked.
             }
-        }
-
-        private sync(theme: Theme) {
-            this.querySelectorAll<HTMLButtonElement>(
-                "[data-theme-value]",
-            ).forEach((button) => {
-                button.setAttribute(
-                    "aria-pressed",
-                    String(button.dataset.themeValue === theme),
-                );
-            });
-        }
-    }
-
-    if (!customElements.get("theme-controls")) {
-        customElements.define(
-            "theme-controls",
-            ThemeControlsElement,
-        );
+        });
     }
 </script>
 
 <style>
     .theme-controls {
         display: flex;
-        justify-self: end;
-        align-items: center;
         gap: 2px;
-        padding: 4px;
+        padding: var(--space-xs);
         border-radius: 5px;
         background: rgb(20 27 59 / 22%);
     }
 
-    .theme-control {
-        display: inline-grid;
-        width: 2rem;
-        height: 2rem;
+    a, a:visited, button {
+        display: grid;
         place-items: center;
+        width: var(--theme-control-size);
+        height: var(--theme-control-size);
+        padding: 0;
         border: 0;
         border-radius: 4px;
         background: transparent;
+        box-shadow: none;
         color: #e5e8f4;
-        cursor: pointer;
-        text-decoration: none;
     }
 
-    .theme-control svg {
+    svg {
         width: 1rem;
         height: 1rem;
+        fill: currentColor;
     }
 
-    /*
-    * Apply hover feedback only to controls that are not currently selected.
-    */
-    .theme-control:not([aria-pressed="true"]):hover {
+    a:hover, button:enabled:hover {
         background: rgb(255 255 255 / 16%);
-        color: #ffffff;
+        color: white;
     }
 
-    :global(html[data-theme="dark"]) .theme-control[data-theme-value="dark"],
-    :global(html[data-theme="light"]) .theme-control[data-theme-value="light"] {
+    button[aria-pressed="true"], button[aria-pressed="true"]:hover {
         background: #e7e9f2;
         color: #394572;
-        box-shadow:
-            inset 1px 1px 0 rgb(255 255 255 / 70%),
-            inset -1px -1px 0 rgb(25 31 66 / 35%);
+        box-shadow: inset 1px 1px white, inset -1px -1px #191f4259;
     }
 
-    :global(html[data-theme="dark"])
-        .theme-control[data-theme-value="dark"]:hover,
-    :global(html[data-theme="light"])
-        .theme-control[data-theme-value="light"]:hover {
-        background: #e7e9f2;
-        color: #394572;
-    }
-
-    .theme-control:focus-visible {
-        outline: 2px solid #ffffff;
-        outline-offset: 1px;
-    }
+    :focus-visible { outline-color: white; }
 </style>
