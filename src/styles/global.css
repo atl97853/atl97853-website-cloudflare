@@ -1,4 +1,4 @@
-/* Import only this file in your Astro layout. */
+/* BaseLayout imports this file for the entire site. */
 @import "./base.css";
 
 :root {
@@ -15,17 +15,13 @@
     --font-lg: 1.125rem;
     --font-xl: 1.25rem;
     --font-2xl: 1.5rem;
-    --font-3xl: 1.875rem;
-    --font-4xl: 2.25rem;
 
     --fw-normal: 400;
-    --fw-medium: 500;
     --fw-semibold: 600;
     --fw-bold: 700;
     --line-height-reading: 1.55;
 
     /* Spacing and borders */
-    --space-none: 0;
     --space-xs: 4px;
     --space-sm: 8px;
     --space-md: 12px;
@@ -41,16 +37,14 @@
     --layout-gap: clamp(8px, 1.5vw, 12px);
     --reading-width: min(68ch, 100%);
     --gallery-width: min(34rem, 100%);
-    --desktop-stage-min-height: calc(100vh - 50px);
     --layer-skip-link: 100;
     --skip-link-hidden-offset: -160%;
     --theme-control-size: 2rem;
 
-    /* Dark theme (default) */
+    /* Dark theme */
     --page-bg: #38485f;
     --desktop-top: #52637c;
     --page-shell: #171c25;
-    --container-bg: #1d232e;
     --card-bg: #252c38;
     --surface-soft: #2c3441;
     --surface-hover: #353e4c;
@@ -76,12 +70,11 @@
     --field-text: #202328;
 }
 
-/* Light theme */
+/* Light theme (default in BaseLayout) */
 :root[data-theme="light"] {
     --page-bg: #8792a6;
     --desktop-top: #a3acba;
     --page-shell: #ecece7;
-    --container-bg: #f3f3ee;
     --card-bg: #fbfbf7;
     --surface-soft: #e2e3df;
     --surface-hover: #d7d9d7;
