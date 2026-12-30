@@ -1,184 +1,92 @@
 ---
-/**
- * Displays the seven most recent valid log entries.
- *
- * Entries may provide either `date` or `time`. When both exist, `date` is the
- * canonical value used for display, sorting, and the semantic `datetime`
- * attribute; `time` acts as the fallback.
- */
-
 import Panel from "@components/primitives/Panel.astro";
 import latestLogs from "@content/logs/recent_logs.json";
 
 interface LogEntry {
-    time?: string;
     date?: string;
+    time?: string;
     description?: string;
     text?: string;
 }
 
-interface NormalizedLogEntry {
-    datetime: string;
-    displayTimestamp: string;
-    description: string;
-}
-
 const LOG_LIMIT = 7;
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const MONTH_NAMES = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-] as const;
-
-const logEntries = latestLogs satisfies LogEntry[];
-
-/**
- * Converts an ISO calendar date into the compact label used by the component.
- * Nonmatching values are returned unchanged instead of being reformatted
- * incorrectly.
- */
-function formatDate(date: string): string {
+function formatDate(date: string) {
     const match = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-
     if (!match) return date;
 
     const [, year, month, day] = match;
-    const monthName = MONTH_NAMES[Number(month) - 1];
-
-    if (!monthName) return date;
-
-    return `${day}, ${monthName}, ${year}`;
+    const name = months[Number(month) - 1];
+    return name ? `${day}, ${name}, ${year}` : date;
 }
 
-/**
- * Validates one log and resolves its preferred temporal value. `date` takes
- * precedence over `time` and retains the component's formatted date label.
- * Invalid entries without a timestamp or description are omitted.
- */
-function normalizeLog(log: LogEntry): NormalizedLogEntry | null {
-    const time = log.time?.trim() ?? "";
-    const date = log.date?.trim() ?? "";
-    const datetime = date || time;
-    const description = log.description?.trim() || log.text?.trim() || "";
+const entries: LogEntry[] = latestLogs;
+const logs = [];
 
-    if (!datetime || !description) return null;
+for (const entry of entries) {
+    const date = entry.date?.trim();
+    const timestamp = date || entry.time?.trim();
+    const description = entry.description?.trim() || entry.text?.trim();
+    if (!timestamp || !description) continue;
 
-    return {
-        datetime,
-        displayTimestamp: date ? formatDate(date) : time,
-        description,
-    };
+    logs.push({ timestamp, description, label: date ? formatDate(date) : timestamp });
 }
 
-const logs = logEntries
-    .map(normalizeLog)
-    .filter((log): log is NormalizedLogEntry => log !== null)
-    .sort((firstLog, secondLog) =>
-        secondLog.datetime.localeCompare(firstLog.datetime),
-    )
+const recentLogs = logs
+    .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
     .slice(0, LOG_LIMIT);
 ---
 
-<Panel as="section" class="recent-logs" title="Recent logs">
-    {
-        logs.length > 0 ? (
-            <ol class="recent-logs__list">
-                {logs.map((log) => (
-                    <li class="recent-logs__item">
-                        <time
-                            class="recent-logs__timestamp"
-                            datetime={log.datetime}
-                        >
-                            {log.displayTimestamp}
-                        </time>
-
-                        <p class="recent-logs__description">
-                            {log.description}
-                        </p>
-                    </li>
-                ))}
-            </ol>
-        ) : (
-            <p class="recent-logs__empty">
-                No updates available at the moment.
-            </p>
-        )
-    }
+<Panel class="recent-logs" title="Recent logs">
+    {recentLogs.length > 0 ? (
+        <ol>
+            {recentLogs.map(({ timestamp, label, description }) => (
+                <li>
+                    {description}
+                    <time datetime={timestamp}>{label}</time>
+                </li>
+            ))}
+        </ol>
+    ) : (
+        <p>No updates available at the moment.</p>
+    )}
 </Panel>
 
 <style>
-    /*
-     * Keep the shared Panel primitive generic while aligning this heading with
-     * the content padding used throughout the homepage.
-     */
-    .recent-logs > :global(.panel__heading) {
-        padding: var(--space-md);
-        border-bottom: var(--border-width) solid var(--border);
-    }
-
-    .recent-logs__list {
-        display: grid;
-        margin: 0;
-        padding-block: var(--space-xs);
-        padding-inline: 0;
+    ol {
+        margin: var(--space-xs) 0;
+        padding: 0;
         list-style: none;
     }
 
-    .recent-logs__item {
+    li {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) max-content;
+        grid-template-columns: 1fr auto;
         align-items: baseline;
-        column-gap: var(--space-xs);
+        column-gap: var(--space-sm);
         padding: var(--space-xs) var(--space-md);
+        overflow-wrap: anywhere;
     }
 
-    .recent-logs__item + .recent-logs__item {
-        border-top: var(--border-width) dotted var(--border);
-    }
+    li + li { border-top: var(--border-width) dotted var(--border); }
 
-    .recent-logs__timestamp {
-        grid-column: 2;
-        grid-row: 1;
+    time {
         color: var(--link-main);
         font-size: var(--font-sm);
         font-weight: var(--fw-semibold);
         font-variant-numeric: tabular-nums;
-        line-height: 1.45;
-        text-align: end;
-        white-space: nowrap;
     }
 
-    .recent-logs__description {
-        grid-column: 1;
-        grid-row: 1;
-        margin: 0;
-        color: var(--text-main);
-        font-size: var(--font-md);
-        line-height: 1.45;
-        overflow-wrap: anywhere;
-        text-wrap: pretty;
-    }
-
-    .recent-logs__empty {
-        margin: 0;
-        padding: var(--space-md);
+    p {
+        margin: var(--space-md);
         color: var(--text-muted);
         font-size: var(--font-sm);
-        line-height: var(--line-height-reading);
     }
 
     @media (max-width: 38rem) {
-        .recent-logs__item {
+        li {
+            grid-template-columns: 1fr;
             padding-inline: var(--space-sm);
         }
     }
