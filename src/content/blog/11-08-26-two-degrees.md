@@ -1,5 +1,5 @@
 ---
-pubDate: 2026-08-11
+pubDate: "2026-08-11"
 title: "Pursuing two degrees at the same time?"
 slug: pursuing-two-degrees-at-the-same-time
 ---
