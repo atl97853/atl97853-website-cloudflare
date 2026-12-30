@@ -1,6 +1,5 @@
 /* Import only this file in your Astro layout. */
 @import "./base.css";
-@import "./legacy.css";
 
 :root {
     /* Typography */
