@@ -4,50 +4,48 @@ import Panel from "@components/primitives/Panel.astro";
 
 <Panel as="aside" class="music-player" aria-label="Music player">
     <div class="bar">
-        <span>Music player</span>
+        music player
+        <span class="count"></span>
+    </div>
+
+    <div class="info" aria-live="polite" aria-atomic="true">
+        <strong class="title"></strong>
+        <span class="artist"></span>
+    </div>
+
+    <div class="readout">
         <span class="status" role="status">Ready</span>
-    </div>
-
-    <div class="display">
-        <div class="ticker">
-            <span class="track"></span>
-            <span class="copy" aria-hidden="true"></span>
-        </div>
-    </div>
-
-    <div class="controls">
-        <button type="button" class="previous" aria-label="Previous track">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2v14H5V5Zm14 0v14L8 12l11-7Z" /></svg>
-        </button>
-        <button type="button" class="play" aria-label="Play">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path class="play-icon" d="m7 4 13 8L7 20V4Z" />
-                <path class="pause-icon" d="M6 4h4v16H6zM14 4h4v16h-4z" />
-            </svg>
-        </button>
-        <button type="button" class="next" aria-label="Next track">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5h2v14h-2V5ZM5 5l11 7-11 7V5Z" /></svg>
-        </button>
-        <input type="range" class="volume" aria-label="Volume" min="0" max="1" step="0.01" value="0.42" />
-        <button type="button" class="mute" aria-label="Mute" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 9v6h4l5 4V5L8 9H4Z" />
-                <path class="waves" d="M16 8a5 5 0 0 1 0 8M18 5a9 9 0 0 1 0 14" />
-                <path class="cross" d="m16 9 6 6m0-6-6 6" />
-            </svg>
-        </button>
-    </div>
-
-    <div class="progress">
-        <input type="range" class="seek" aria-label="Seek through track" min="0" max="0" value="0" step="0.1" disabled />
         <span class="time">0:00 / 0:00</span>
     </div>
+    <input class="seek" type="range" aria-label="Seek" min="0" max="0" step="0.1" value="0" disabled />
 
+    <div class="controls">
+        <button class="previous" type="button" aria-label="Previous track">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h2v12H2zM14 2v12L5 8z" /></svg>
+        </button>
+        <button class="play" type="button" aria-label="Play">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path class="triangle" d="M3 1v14L14 8z" />
+                <path class="bars" d="M3 2h4v12H3zM9 2h4v12H9z" />
+            </svg>
+        </button>
+        <button class="next" type="button" aria-label="Next track">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 2h2v12h-2zM2 2v12l9-6z" /></svg>
+        </button>
+        <button class="mute" type="button" aria-label="Mute" aria-pressed="false">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M1 6h3l4-4v12l-4-4H1z" />
+                <path class="waves" d="M10 5q3 3 0 6m2-8q5 5 0 10" />
+                <path class="cross" d="m10 6 5 5m0-5-5 5" />
+            </svg>
+        </button>
+        <input class="volume" type="range" aria-label="Volume" min="0" max="1" step="0.01" value="0.42" />
+    </div>
     <audio preload="metadata"></audio>
 </Panel>
 
 <script>
-    // Add files to public/audio, then list them here in playback order.
+    // Add files to public/audio and list them here in playback order.
     const tracks = [
         { title: "Bluebird", artist: "Still & Bense", src: "/audio/07-bluebird-still-and-bense.mp3" },
         { title: "Crave you", artist: "Flight Facilities feat. Giselle", src: "/audio/08_crave_you_flight_facilities_feat_giselle.mp3" },
@@ -64,27 +62,25 @@ import Panel from "@components/primitives/Panel.astro";
         }
     }
 
-    function formatTime(seconds: number) {
+    function clock(seconds: number) {
         const minutes = Math.floor(seconds / 60);
-        const rest = Math.floor(seconds % 60);
-        return minutes + ":" + String(rest).padStart(2, "0");
+        return minutes + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
     }
 
     function setupPlayer(player: HTMLElement) {
         const audio = player.querySelector("audio")!;
-        const status = player.querySelector(".status")!;
-        const time = player.querySelector(".time")!;
         const play = player.querySelector<HTMLButtonElement>(".play")!;
         const previous = player.querySelector<HTMLButtonElement>(".previous")!;
         const next = player.querySelector<HTMLButtonElement>(".next")!;
         const mute = player.querySelector<HTMLButtonElement>(".mute")!;
         const volume = player.querySelector<HTMLInputElement>(".volume")!;
         const seek = player.querySelector<HTMLInputElement>(".seek")!;
+        const status = player.querySelector(".status")!;
+        const time = player.querySelector(".time")!;
 
         if (!tracks.length) {
             status.textContent = "Playlist empty";
-            player.querySelectorAll<HTMLButtonElement | HTMLInputElement>("button, input")
-                .forEach(control => control.disabled = true);
+            player.querySelectorAll("button, input").forEach(control => control.setAttribute("disabled", ""));
             return;
         }
 
@@ -94,87 +90,132 @@ import Panel from "@components/primitives/Panel.astro";
         let restoring = savedIndex >= 0;
         let lastVolume = volume.valueAsNumber;
 
-        audio.volume = Number.isFinite(saved.volume) && saved.volume >= 0 && saved.volume <= 1
-            ? saved.volume : lastVolume;
-        audio.muted = saved.muted === true;
-
-        function saveSession() {
-            // Wait for the saved position before writing a new one.
+        function save() {
             if (restoring || audio.error) return;
             try {
                 sessionStorage.setItem(storageKey, JSON.stringify({
                     trackSrc: tracks[index].src,
-                    currentTime: audio.currentTime,
+                    currentTime: audio.ended ? 0 : audio.currentTime,
                     volume: audio.volume,
                     muted: audio.muted,
                     wasPlaying: !audio.paused && !audio.ended,
                 }));
             } catch {
-                // Storage is optional.
+                // Playback still works when storage is blocked.
             }
         }
 
-        function showStatus(message: string) {
-            status.textContent = message + " · " + (index + 1) + "/" + tracks.length;
+        function show(message: string) {
             const playing = !audio.paused && !audio.ended && !audio.error;
-            player.classList.toggle("playing", playing);
+            status.textContent = message;
+            play.classList.toggle("playing", playing);
             play.setAttribute("aria-label", playing ? "Pause" : "Play");
         }
 
-        function updateTime() {
-            const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
-            seek.disabled = duration <= 0 || !!audio.error;
-            seek.max = String(duration);
-            seek.value = String(audio.currentTime);
-            time.textContent = formatTime(audio.currentTime) + " / " + formatTime(duration);
+        function displayTime(seconds = audio.currentTime) {
+            const elapsed = clock(seconds);
+            const total = clock(Number.isFinite(audio.duration) ? audio.duration : 0);
+            time.textContent = elapsed + " / " + total;
+            seek.setAttribute("aria-valuetext", elapsed + " of " + total);
         }
 
-        function updateVolume() {
-            if (audio.volume > 0) lastVolume = audio.volume;
-            volume.value = String(audio.volume);
-            const muted = audio.muted || audio.volume === 0;
-            mute.setAttribute("aria-pressed", String(muted));
-            mute.setAttribute("aria-label", muted ? "Unmute" : "Mute");
-        }
-
-        async function startPlayback() {
+        async function start() {
             const source = audio.src;
             try {
                 await audio.play();
             } catch (error) {
                 if (source !== audio.src || audio.error) return;
                 if (error instanceof DOMException && error.name === "AbortError") return;
-                showStatus("Press play");
+                show("Press play");
             }
         }
 
-        function loadTrack(position: number, autoplay: boolean) {
-            if (autoplay) restoring = false;
+        function load(position: number, autoplay: boolean) {
             index = (position + tracks.length) % tracks.length;
             const track = tracks[index];
-            const name = track.title + " — " + track.artist;
-            player.querySelector(".track")!.textContent = name;
-            player.querySelector(".copy")!.textContent = name;
+            player.querySelector(".title")!.textContent = track.title;
+            player.querySelector(".artist")!.textContent = track.artist;
+            player.querySelector(".count")!.textContent = (index + 1) + " / " + tracks.length;
             audio.src = track.src;
-            play.disabled = false;
             seek.disabled = true;
             seek.value = "0";
             time.textContent = "0:00 / 0:00";
-            showStatus("Loading");
-            if (autoplay) startPlayback();
+            show("Loading");
+            if (autoplay) start();
+        }
+
+        function skip(step: number) {
+            restoring = false;
+            load(index + step, !audio.paused && !audio.error);
         }
 
         previous.disabled = next.disabled = tracks.length === 1;
-        previous.onclick = () => loadTrack(index - 1, true);
-        next.onclick = () => loadTrack(index + 1, true);
+        previous.onclick = () => skip(-1);
+        next.onclick = () => skip(1);
         play.onclick = () => {
-            if (audio.paused) {
-                startPlayback();
+            if (audio.error) {
+                load(index, true);
+            } else if (audio.paused) {
+                start();
             } else {
                 audio.pause();
-                saveSession();
+                save();
             }
         };
+
+        function updateProgress() {
+            if (seek.matches(":active")) return;
+            seek.disabled = !Number.isFinite(audio.duration) || audio.duration <= 0 || !!audio.error;
+            seek.max = seek.disabled ? "0" : String(audio.duration);
+            seek.value = String(audio.currentTime);
+            displayTime();
+        }
+
+        audio.onloadedmetadata = () => {
+            if (restoring) {
+                restoring = false;
+                if (Number.isFinite(saved.currentTime) && saved.currentTime > 0 && saved.currentTime < audio.duration) {
+                    audio.currentTime = saved.currentTime;
+                }
+                if (saved.wasPlaying === true && audio.paused) start();
+            }
+            updateProgress();
+            if (audio.paused) show(audio.currentTime ? "Paused" : "Ready");
+        };
+
+        audio.ondurationchange = updateProgress;
+        audio.ontimeupdate = updateProgress;
+
+        // Preview the time while dragging and seek once on release.
+        seek.oninput = () => displayTime(seek.valueAsNumber);
+        seek.onchange = () => {
+            audio.currentTime = seek.valueAsNumber;
+            save();
+        };
+        audio.onplay = () => show("Loading");
+        audio.onplaying = () => { show("Playing"); save(); };
+        audio.onwaiting = () => {
+            if (!audio.paused) show("Loading");
+        };
+        audio.onpause = () => {
+            if (audio.paused && !audio.error && !audio.ended) show("Paused");
+        };
+        audio.onended = () => {
+            if (tracks.length > 1) load(index + 1, true);
+            else { show("Finished"); save(); }
+        };
+        audio.onerror = () => {
+            seek.disabled = true;
+            show("Unavailable");
+            play.setAttribute("aria-label", "Retry track");
+        };
+
+        function updateVolume() {
+            if (audio.volume > 0) lastVolume = audio.volume;
+            volume.value = String(audio.volume);
+            volume.setAttribute("aria-valuetext", Math.round(audio.volume * 100) + "%");
+            mute.setAttribute("aria-pressed", String(audio.muted || audio.volume === 0));
+        }
 
         mute.onclick = () => {
             if (audio.volume === 0) {
@@ -183,205 +224,111 @@ import Panel from "@components/primitives/Panel.astro";
             } else {
                 audio.muted = !audio.muted;
             }
-            saveSession();
+            save();
         };
-
         volume.oninput = () => {
             audio.volume = volume.valueAsNumber;
             audio.muted = audio.volume === 0;
         };
-
-        seek.oninput = () => {
-            audio.currentTime = seek.valueAsNumber;
-            updateTime();
-        };
-
-        audio.onloadedmetadata = () => {
-            if (restoring) {
-                restoring = false;
-                if (Number.isFinite(saved.currentTime) && Number.isFinite(audio.duration)) {
-                    audio.currentTime = Math.max(0, Math.min(saved.currentTime, audio.duration - 0.1));
-                }
-                if (saved.wasPlaying === true && audio.paused) startPlayback();
-            }
-            updateTime();
-            showStatus(audio.paused ? "Ready" : "Playing");
-        };
-
-        audio.ontimeupdate = updateTime;
-        audio.ondurationchange = updateTime;
+        volume.onchange = save;
         audio.onvolumechange = updateVolume;
-        audio.onplaying = () => {
-            showStatus("Playing");
-            saveSession();
-        };
-        audio.onwaiting = () => showStatus("Loading");
-        audio.onpause = () => {
-            if (audio.paused && !audio.error) showStatus("Paused");
-        };
-        audio.onended = () => {
-            if (tracks.length > 1) loadTrack(index + 1, true);
-            else showStatus("Finished");
-        };
-        audio.onerror = () => {
-            play.disabled = seek.disabled = true;
-            showStatus("Unavailable");
-        };
+        audio.volume = Number.isFinite(saved.volume) && saved.volume >= 0 && saved.volume <= 1
+            ? saved.volume : lastVolume;
+        audio.muted = saved.muted === true;
 
-        audio.onseeked = saveSession;
-        volume.onchange = saveSession;
-        window.addEventListener("pagehide", saveSession);
+        window.addEventListener("pagehide", save);
         updateVolume();
-        loadTrack(index, false);
-
-        // Optional chorus. Leave playback alone if Web Audio is unavailable.
-        let context: AudioContext | undefined;
-        async function enableChorus() {
-            if (!window.AudioContext) return;
-            try {
-                if (context) {
-                    if (context.state === "suspended") await context.resume();
-                    return;
-                }
-                context = new AudioContext();
-                if (context.state === "suspended") await context.resume();
-                if (context.state !== "running") return;
-
-                const dry = context.createGain();
-                const wet = context.createGain();
-                const delay = context.createDelay();
-                const oscillator = context.createOscillator();
-                const depth = context.createGain();
-
-                dry.gain.value = 0.92 * 0.9;
-                wet.gain.value = 0.08 * 0.9;
-                delay.delayTime.value = 0.018;
-                oscillator.frequency.value = 0.45;
-                depth.gain.value = 0.002;
-
-                oscillator.connect(depth).connect(delay.delayTime);
-                dry.connect(context.destination);
-                delay.connect(wet).connect(context.destination);
-                const source = context.createMediaElementSource(audio);
-                source.connect(dry);
-                source.connect(delay);
-                oscillator.start();
-            } catch {
-                // The player can still use the original audio.
-            }
-        }
-
-        audio.addEventListener("playing", enableChorus);
+        load(index, false);
     }
 
     document.querySelectorAll<HTMLElement>(".music-player").forEach(setupPlayer);
 </script>
 
 <style>
-    aside.music-player {
+    .music-player {
+        max-width: 19rem;
         width: 100%;
-        max-width: 26rem;
         margin-inline: auto;
-        padding: var(--space-xs);
-        border: 2px solid #303962;
-        border-radius: 9px;
-        background: linear-gradient(#6876ab, #394572);
-        box-shadow: inset 1px 1px #ffffff66, var(--shadow);
-        color: #f4f6ff;
+        padding: var(--space-sm);
         font-size: var(--font-xs);
     }
 
-    .bar, .controls, .progress {
+    .bar, .readout, .controls {
         display: flex;
-        gap: var(--space-xs);
         align-items: center;
-        padding: var(--space-xs);
+        gap: var(--space-xs);
     }
 
     .bar {
-        flex-wrap: wrap;
-        justify-content: space-between;
-        font-weight: var(--fw-bold);
+        margin: calc(-1 * var(--space-sm));
+        margin-bottom: 0;
+        padding: 5px var(--space-sm);
+        background: #475687;
+        color: #fff;
+        font-weight: bold;
     }
 
-    .display, .time {
-        overflow: hidden;
-        padding: var(--space-xs) var(--space-sm);
-        border-radius: 3px;
-        background: #20294f;
-        box-shadow: inset 1px 1px #0005;
-    }
-
-    .status, .time {
-        font-size: var(--font-2xs);
-        font-variant-numeric: tabular-nums;
+    .count, .time {
+        margin-left: auto;
+        font: var(--font-2xs) var(--font-mono);
         white-space: nowrap;
     }
 
-    .time {
-        flex: none;
-        padding: 2px var(--space-xs);
+    .info {
+        padding-block: var(--space-sm);
+        border-bottom: 1px dotted var(--border);
+        overflow-wrap: anywhere;
     }
 
-    .copy, .pause-icon, .cross { display: none; }
+    .title { display: block; }
+    .artist { font-size: var(--font-2xs); }
 
-    @media (prefers-reduced-motion: no-preference) {
-        .playing .ticker {
-            display: flex;
-            width: max-content;
-            white-space: nowrap;
-            animation: scroll-track 12s linear infinite;
-        }
-
-        .playing .ticker span { padding-right: var(--space-xl); }
-        .playing .copy { display: block; }
+    .readout {
+        margin-top: var(--space-xs);
+        color: var(--link-main);
+        font-size: var(--font-2xs);
     }
 
-    @keyframes scroll-track {
-        to { transform: translateX(-50%); }
+    input[type="range"] {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        accent-color: var(--link-hover);
     }
+
+    input:enabled { cursor: pointer; }
+    .seek { height: 1.5rem; }
+    .volume { flex: 1; }
 
     button {
         display: grid;
         place-items: center;
         flex: none;
-        width: 2rem;
-        height: 2rem;
+        width: 1.75rem;
+        height: 1.75rem;
         padding: 0;
-        border: 1px solid #28345d;
-        border-radius: 50%;
-        background: linear-gradient(#e4e8fa, #aab6dc);
-        color: #20294f;
+        border: 1px solid #57648a;
+        box-shadow: inset 1px 1px white, inset -1px -1px #a3aecb;
+        background: #e4e9f6;
+        color: #27345e;
     }
 
+    .play { background: #ffd2e4; }
     button:enabled:hover { background: #fff; }
-    button:focus-visible, input:focus-visible { outline-color: white; }
-
-    svg {
-        width: 1rem;
-        height: 1rem;
-        fill: currentColor;
-    }
+    button:enabled:active { box-shadow: inset 1px 1px #858fab; }
+    button svg { width: 14px; height: 14px; fill: currentColor; }
 
     .waves, .cross {
         fill: none;
         stroke: currentColor;
-        stroke-width: 1.8;
-        stroke-linecap: round;
+        stroke-width: 1.5;
     }
 
-    .playing .play-icon, .mute[aria-pressed="true"] .waves { display: none; }
-    .playing .pause-icon, .mute[aria-pressed="true"] .cross { display: block; }
-
-    input[type="range"] {
-        flex: 1;
-        min-width: 0;
-        margin: 0;
-        padding: 0;
-        background: transparent;
-        border: 0;
-        box-shadow: none;
-        accent-color: #f1c6d7;
-        cursor: pointer;
-    }
+    .bars, .cross, .playing .triangle, .mute[aria-pressed="true"] .waves { display: none; }
+    .playing .bars, .mute[aria-pressed="true"] .cross { display: block; }
 </style>
