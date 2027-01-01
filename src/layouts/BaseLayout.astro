@@ -25,7 +25,7 @@ const canonicalURL = Astro.site && new URL(Astro.url.pathname, Astro.site);
         <meta name="color-scheme" content="light dark" />
         <meta name="theme-color" content={coursework ? "#fcf9e9" : "#fffdf6"} />
         {canonicalURL && <link rel="canonical" href={canonicalURL} />}
-        <title>{home || coursework ? title : title + " · atl97853"}</title>
+        <title>{title}</title>
 
         <script is:inline>
             // Apply the saved theme before the first paint.
