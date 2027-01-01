@@ -1,39 +1,36 @@
 ---
-import type { HTMLAttributes } from "astro/types";
-
-interface Props extends HTMLAttributes<"div"> {
-    as?: "section" | "article" | "aside" | "nav" | "div";
-    title?: string;
-    headingLevel?: "h1" | "h2";
+interface Props {
+    title: string;
+    tint?: "blush" | "butter" | "mist" | "surface-soft";
 }
 
-const {
-    as: Tag = "section",
-    title,
-    headingLevel: Heading = "h2",
-    class: className,
-    ...attributes
-} = Astro.props;
+const { title, tint = "surface-soft" } = Astro.props;
 ---
 
-<Tag class:list={["panel", className]} {...attributes}>
-    {title && <Heading class="panel__heading">{title}</Heading>}
+<section>
+    <div class="heading" style={{ backgroundColor: `var(--${tint})` }}>
+        <h2>{title}</h2>
+        <slot name="action" />
+    </div>
     <slot />
-</Tag>
+</section>
 
 <style>
-    .panel {
-        min-width: 0;
-        overflow: hidden;
-        border: var(--border-width) solid var(--border);
-        border-radius: var(--radius);
-        background: var(--card-bg);
+    section { min-width: 0; }
+    .heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-sm);
+        margin-bottom: var(--space-lg);
+        padding: 0.3rem 0.65rem;
     }
-
-    .panel__heading {
-        padding: var(--space-sm) var(--space-md);
-        border-bottom: var(--border-width) solid var(--border);
-        font-size: var(--font-md);
+    h2 { font-size: 1.125em; line-height: 1.2; }
+    .heading :global(a) {
+        color: var(--text-main);
+        font-size: var(--font-xs);
+        text-decoration: none;
     }
+    .heading :global(a:hover) { color: var(--link-hover); text-decoration: underline; }
 </style>
-
