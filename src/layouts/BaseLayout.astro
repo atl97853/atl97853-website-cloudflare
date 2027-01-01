@@ -1,7 +1,9 @@
 ---
 import "../styles/global.css";
+import sky from "@images/assets/sky.webp";
 import SiteHeader from "@components/layout/SiteHeader.astro";
 import SiteFooter from "@components/layout/SiteFooter.astro";
+import SiteNavigation from "@components/layout/SiteNavigation.astro";
 
 interface Props {
     title: string;
@@ -9,125 +11,59 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
-const hasSidebar = Astro.slots.has("sidebar");
-const canonicalURL = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const home = Astro.url.pathname === "/";
+const coursework = /^\/coursework(?:\/|$)/.test(Astro.url.pathname);
+const canonicalURL = Astro.site && new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" class:list={{ coursework }}>
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content={description} />
         <meta name="color-scheme" content="light dark" />
-        <meta name="theme-color" content="#8792a6" />
+        <meta name="theme-color" content={coursework ? "#fcf9e9" : "#fffdf6"} />
         {canonicalURL && <link rel="canonical" href={canonicalURL} />}
-        <title>{title}</title>
+        <title>{home || coursework ? title : title + " · atl97853"}</title>
 
         <script is:inline>
-            (() => {
-                const root = document.documentElement;
-                const themeColor = document.querySelector('meta[name="theme-color"]');
-
-                // Apply the saved theme before the page is painted.
-                try {
-                    if (localStorage.getItem("site-theme") === "dark") {
-                        root.dataset.theme = "dark";
-                    }
-                } catch {
-                    // Keep the default light theme if storage is blocked.
+            // Apply the saved theme before the first paint.
+            try {
+                if (localStorage.getItem("site-theme") === "dark") {
+                    document.documentElement.dataset.theme = "dark";
                 }
-
-                function updateThemeColor() {
-                    const color = getComputedStyle(root).getPropertyValue("--page-bg").trim();
-                    if (color) themeColor.content = color;
-                }
-
-                // The stylesheet may load after this inline script.
-                document.addEventListener("DOMContentLoaded", updateThemeColor);
-                new MutationObserver(updateThemeColor).observe(root, {
-                    attributeFilter: ["data-theme"],
-                });
-            })();
+            } catch {
+                // Keep the default theme when storage is blocked.
+            }
         </script>
     </head>
-
     <body>
         <a class="skip-link" href="#main-content">Skip to content</a>
-
-        <div class="site-shell">
-            <SiteHeader />
-
-            <div class:list={["page-grid", { "page-grid--with-sidebar": hasSidebar }]}>
-                {hasSidebar && (
-                    <aside class="page-sidebar" aria-label="Site sidebar">
-                        <slot name="sidebar" />
-                    </aside>
+        <SiteHeader sidebar={coursework} />
+        <div class="page-grid" role="region" aria-label="Page content" tabindex="0">
+            {coursework && <SiteNavigation sidebar />}
+            <main class="page-main" id="main-content" tabindex="-1">
+                {!coursework && (
+                    <img class:list={["sky", { home }]} src={sky.src}
+                         width={sky.width} height={sky.height} alt="" fetchpriority="high" />
                 )}
-
-                <main class="page-main" id="main-content" tabindex="-1">
-                    <slot />
-                </main>
-            </div>
-
-            <SiteFooter />
+                <slot />
+            </main>
         </div>
+        <SiteFooter />
     </body>
 </html>
 
 <style>
-    .site-shell {
-        --site-gutter: var(--shell-padding);
-        max-width: var(--shell-max-width);
-        margin-inline: auto;
-        padding: 0 var(--site-gutter) var(--space-md);
-        border: var(--border-width) solid var(--border-strong);
-        background: var(--page-shell);
+    .sky {
+        width: 100%;
+        height: clamp(4.5rem, 7vw, 8rem);
+        object-fit: cover;
+        object-position: 50% 53%;
     }
+    .sky.home { height: clamp(7rem, 13vw, 15rem); }
+    :global([data-theme="dark"]) .sky { filter: brightness(0.68) saturate(0.85) hue-rotate(12deg); }
 
-    .page-grid, .page-main, .page-sidebar {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .page-grid {
-        align-items: start;
-        gap: var(--layout-gap);
-        padding-bottom: var(--space-xl);
-    }
-
-    .page-main, .page-sidebar {
-        min-width: 0;
-        gap: var(--space-sm);
-    }
-
-    @media (width > 52rem) {
-        .page-grid--with-sidebar {
-            grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-        }
-
-        .page-sidebar {
-            position: sticky;
-            top: var(--space-sm);
-        }
-    }
-
-    @media (max-width: 38rem) {
-        .page-grid { padding-bottom: var(--space-lg); }
-    }
-
-    .skip-link {
-        position: fixed;
-        top: var(--space-sm);
-        left: var(--space-sm);
-        z-index: var(--layer-skip-link);
-        transform: translateY(var(--skip-link-hidden-offset));
-        padding: var(--space-xs) var(--space-sm);
-        border: var(--border-width) solid var(--control-border);
-        background: var(--control-face);
-        color: var(--control-text);
-        font-size: var(--font-xs);
-    }
-
-    .skip-link:focus { transform: none; }
+    @media print { .sky { display: none; } }
 </style>
