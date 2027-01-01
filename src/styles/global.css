@@ -1,13 +1,38 @@
-/* BaseLayout imports this file for the entire site. */
 @import "./base.css";
+@import "./site.css";
+
+@font-face {
+    font-family: Karla;
+    src: url("/fonts/karla/karla.ttf") format("truetype");
+    font-weight: 200 800;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Courier Prime";
+    src: url("/fonts/courier-prime/courier-prime-bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Comic Relief";
+    src: url("/fonts/comic-relief/comic-relief-regular.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Comic Relief";
+    src: url("/fonts/comic-relief/comic-relief-bold.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+}
 
 :root {
-    /* Typography */
-    --font-main: Tahoma, "MS UI Gothic", "MS PGothic", "ＭＳ Ｐゴシック",
-        Meiryo, "Noto Sans JP", Arial, sans-serif;
-    --font-mono: "MS Gothic", "ＭＳ ゴシック", "Noto Sans Mono CJK JP",
-        "Courier New", monospace;
-
+    --font-main: Karla, "Segoe UI", Arial, sans-serif;
+    --font-mono: "Courier New", "Liberation Mono", monospace;
+    --font-heading: "Courier Prime", var(--font-mono);
     --font-2xs: 0.75rem;
     --font-xs: 0.875rem;
     --font-sm: 0.9375rem;
@@ -15,86 +40,49 @@
     --font-lg: 1.125rem;
     --font-xl: 1.25rem;
     --font-2xl: 1.5rem;
-
-    --fw-normal: 400;
-    --fw-semibold: 600;
     --fw-bold: 700;
-    --line-height-reading: 1.55;
+    --line-height-reading: 1.65;
 
-    /* Spacing and borders */
     --space-xs: 4px;
     --space-sm: 8px;
     --space-md: 12px;
     --space-lg: 18px;
     --space-xl: 28px;
-    --radius: 0;
-    --border-width: 1px;
-
-    /* Layout */
-    --shell-max-width: 950px;
-    --shell-padding: clamp(8px, 2vw, 12px);
-    --sidebar-width: clamp(12rem, 26vw, 15rem);
-    --layout-gap: clamp(8px, 1.5vw, 12px);
+    --gutter: clamp(1rem, 5.5vw, 9rem);
+    --layout-gap: clamp(1.5rem, 3.5vw, 5rem);
     --reading-width: min(68ch, 100%);
-    --gallery-width: min(34rem, 100%);
-    --layer-skip-link: 100;
-    --skip-link-hidden-offset: -160%;
-    --theme-control-size: 2rem;
 
-    /* Dark theme */
-    --page-bg: #38485f;
-    --desktop-top: #52637c;
-    --page-shell: #171c25;
-    --card-bg: #252c38;
-    --surface-soft: #2c3441;
-    --surface-hover: #353e4c;
-    --border: #4d5867;
-    --border-strong: #778392;
-    --shadow: 4px 4px 0 rgb(13 18 25 / 38%);
-
-    --text-main: #d8dde4;
-    --text-muted: #939ca8;
-    --text-strong: #f6f8fa;
-    --link-main: #aabddd;
-    --link-hover: #d3a0b2;
-    --link-visited: #ab9db9;
-    --selection-bg: #7b8fbd;
-    --selection-text: #ffffff;
-
-    --control-face: #89919b;
-    --control-highlight: #d7dadd;
-    --control-shadow: #69717b;
-    --control-border: #252b32;
-    --control-text: #121519;
-    --field-bg: #e9eae7;
-    --field-text: #202328;
+    --page-bg: #fffdf6;
+    --text-main: #423e39;
+    --text-muted: #6e645e;
+    --text-strong: #302d2a;
+    --link-main: #456554;
+    --link-hover: #96425c;
+    --link-visited: #75566f;
+    --border: #ded9cd;
+    --border-strong: #a49b8e;
+    --surface-soft: #e9efe4;
+    --blush: #f7e7e5;
+    --butter: #f9efcf;
+    --mist: #e7ecf4;
+    --selection-bg: #efcdd3;
+    --selection-text: #38272d;
 }
 
-/* Light theme (default in BaseLayout) */
-:root[data-theme="light"] {
-    --page-bg: #8792a6;
-    --desktop-top: #a3acba;
-    --page-shell: #ecece7;
-    --card-bg: #fbfbf7;
-    --surface-soft: #e2e3df;
-    --surface-hover: #d7d9d7;
-    --border: #a9afb4;
-    --border-strong: #747c84;
-    --shadow: 4px 4px 0 rgb(47 55 68 / 25%);
-
-    --text-main: #30343a;
-    --text-muted: #6d747c;
-    --text-strong: #171a1e;
-    --link-main: #405e91;
-    --link-hover: #9e526b;
-    --link-visited: #6f617d;
-    --selection-bg: #7288b8;
-
-    --control-face: #b8bdc1;
-    --control-highlight: #f4f5f5;
-    --control-shadow: #8c9298;
-    --control-border: #3f454c;
-    --control-text: #171a1d;
-    --field-bg: #ffffff;
-    --field-text: #202327;
+:root[data-theme="dark"] {
+    --page-bg: #242528;
+    --text-main: #e4e0d8;
+    --text-muted: #c2bbb2;
+    --text-strong: #fff7e3;
+    --link-main: #b8d5b1;
+    --link-hover: #f3bdc9;
+    --link-visited: #d5bfce;
+    --border: #4c4c4d;
+    --border-strong: #878681;
+    --surface-soft: #354039;
+    --blush: #4e373e;
+    --butter: #47412e;
+    --mist: #353e50;
+    --selection-bg: #e7bfc8;
+    --selection-text: #34262a;
 }

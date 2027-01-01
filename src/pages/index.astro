@@ -1,26 +1,63 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
-
-import SiteNavigation from "@components/layout/SiteNavigation.astro";
-import MusicPlayer from "@components/layout/MusicPlayer.astro";
 import HomeIntro from "@components/homepage/HomeIntro.astro";
 import RecentLogs from "@components/homepage/RecentLogs.astro";
+import RecentPosts from "@components/blogs/RecentPosts.astro";
+import MusicPlayer from "@components/layout/MusicPlayer.astro";
 import ImageGallery from "@components/homepage/ImageGallery.astro";
-
-const tabTitle = "atl97853";
-const metaDescription = "Hello, my name is Atl, and this is my personal website. Here I write about my studies, technology, books I have read, and other things I find interesting. Feel free to wander around.";
+import Panel from "@components/primitives/Panel.astro";
 ---
 
 <BaseLayout
-    title={tabTitle}
-    description={metaDescription}
+    title="atl97853"
+    description="Atl’s personal website. Notes on my studies, technology, books I’ve read, and other things I find interesting."
 >
-    <HomeIntro />
-    <RecentLogs />
-    <ImageGallery />
-
-    <Fragment slot="sidebar">
-        <SiteNavigation />
-        <MusicPlayer />
-    </Fragment>
+    <div class="homepage">
+        <div class="profile">
+            <HomeIntro />
+            <MusicPlayer />
+        </div>
+        <div class="journal">
+            <RecentLogs />
+            <Panel title="Recent posts" tint="butter">
+                <a slot="action" href="/blog">All posts →</a>
+                <RecentPosts limit={3} />
+            </Panel>
+        </div>
+        <div class="photos">
+            <Panel title="Photo diary" tint="surface-soft">
+                <a slot="action" href="/gallery">Gallery →</a>
+                <ImageGallery preview />
+            </Panel>
+        </div>
+    </div>
 </BaseLayout>
+
+<style>
+    .homepage {
+        --inset: clamp(1.5rem, 2.5vw, 2.75rem);
+        display: grid;
+        grid-template-columns: minmax(14rem, 0.82fr) minmax(0, 1.62fr) minmax(0, 1fr);
+        gap: var(--layout-gap);
+        align-items: start;
+        font-size: clamp(1rem, 0.7rem + 0.375vw, 1.125rem);
+        padding: var(--inset) var(--gutter) 3rem;
+    }
+
+    .profile, .journal { display: grid; gap: 2rem; min-width: 0; }
+    .photos { min-width: 0; }
+
+    @media (width <= 62rem) {
+        .homepage { grid-template-columns: minmax(14rem, 1fr) minmax(0, 1.8fr); }
+        .journal { grid-row: span 2; }
+    }
+
+    @media (width <= 44rem) {
+        .homepage { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+        .profile { display: contents; }
+        .profile :global(.music-player) { order: 1; }
+        .journal { gap: 1.75rem; grid-row: auto; }
+    }
+
+    @media print { .homepage { display: block; } }
+</style>

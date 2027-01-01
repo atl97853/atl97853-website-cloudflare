@@ -1,8 +1,6 @@
 ---
 import type { MarkdownLayoutProps } from "astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import SiteNavigation from "@components/layout/SiteNavigation.astro";
-import Panel from "@components/primitives/Panel.astro";
 import "../styles/markdown.css";
 
 type Props = MarkdownLayoutProps<{
@@ -15,11 +13,10 @@ const { title, pageTitle = title, description = title } = Astro.props.frontmatte
 ---
 
 <BaseLayout title={pageTitle} description={description}>
-    <SiteNavigation slot="sidebar" />
-
-    <Panel as="article" title={title} headingLevel="h1">
+    <article class="page reading">
+        <h1>{title}</h1>
         <div class="markdown">
             <slot />
         </div>
-    </Panel>
+    </article>
 </BaseLayout>

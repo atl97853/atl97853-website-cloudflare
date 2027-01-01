@@ -1,7 +1,6 @@
 ---
 import { Image } from "astro:assets";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import SiteNavigation from "@components/layout/SiteNavigation.astro";
 import tohru404 from "@images/assets/tohru_404.jpg";
 
 const LINE_WIDTH = 42;
@@ -62,9 +61,8 @@ const first = fortunes[0];
 ---
 
 <BaseLayout title="404 | Page not found" description={first.message}>
-    <SiteNavigation slot="sidebar" />
-
-    <section class="not-found" aria-label="Page not found">
+    <section class="page not-found" aria-label="Page not found">
+        <h1>404 · Page not found</h1>
         <pre
             id="fortune"
             role="img"
@@ -78,6 +76,7 @@ const first = fortunes[0];
             densities={[1.5, 2]}
             priority
         />
+        <a href="/">← Back home</a>
     </section>
 </BaseLayout>
 
@@ -119,14 +118,15 @@ const first = fortunes[0];
 
     pre {
         margin: 0;
+        background: none;
+        border: 0;
+        padding: 0;
         font-size: clamp(0.625rem, 0.5rem + 0.5vw, var(--font-2xs));
         line-height: 1.2;
     }
 
     img {
-        margin-inline-start: var(--space-lg);
-        border: 3px solid var(--card-bg);
-        border-radius: var(--radius);
-        outline: 1px solid var(--border-strong);
+        margin: var(--space-xs) 0 var(--space-lg) var(--space-lg);
+        border-radius: 50%;
     }
 </style>

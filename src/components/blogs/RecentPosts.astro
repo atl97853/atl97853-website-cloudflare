@@ -1,49 +1,41 @@
 ---
 import { getCollection } from "astro:content";
-import Panel from "@components/primitives/Panel.astro";
 import { formatDate } from "../../utils";
 
-const POST_LIMIT = 7;
-const posts = await getCollection("blog");
-
-const recentPosts = posts
-    .toSorted((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
-    .slice(0, POST_LIMIT);
+interface Props { limit?: number }
+const posts = (await getCollection("blog"))
+    .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+    .slice(0, Astro.props.limit);
 ---
 
-<Panel as="section" class="recent-posts" title="Recent posts">
-    {recentPosts.length > 0 ? (
-        <ul>
-            {recentPosts.map(({ id, data }) => (
-                <li>
-                    <time datetime={data.pubDate.toISOString()}>({formatDate(data.pubDate)})</time>{" "}
-                    <a href={`/blog/${id}/`}>{data.title}</a>
-                </li>
-            ))}
-        </ul>
-    ) : (
-        <p>No posts available at the moment.</p>
-    )}
-</Panel>
+{posts.length ? (
+    <ul class:list={{ archive: !Astro.props.limit }}>
+        {posts.map(({ id, data }) => (
+            <li>
+                <a href={`/blog/${encodeURI(id)}/`}>{data.title}</a>
+                <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+            </li>
+        ))}
+    </ul>
+) : <p>No posts yet.</p>}
 
 <style>
-    ul, p {
-        margin: var(--space-md);
-        line-height: var(--line-height-reading);
+    ul { list-style: none; margin: 0; padding: 0; }
+    li {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0 var(--space-md);
     }
-
-    time, p {
-        color: var(--text-muted);
-        font-size: var(--font-sm);
+    li + li {
+        margin-top: 0.65rem;
+        padding-top: 0.65rem;
+        border-top: 1px dotted var(--border);
     }
-
-    time { font-variant-numeric: tabular-nums; }
-    a { overflow-wrap: anywhere; }
-    a:hover, a:focus-visible { text-decoration-thickness: 2px; }
-
-    @media (max-width: 38rem) {
-        ul, p { margin-inline: var(--space-sm); }
-        time { display: block; }
-        li + li { margin-top: var(--space-sm); }
-    }
+    a { font-weight: 600; }
+    time { font-size: 0.8125rem; }
+    .archive li { padding: 1.1rem 0; margin: 0; }
+    .archive a { font: 700 1.2rem/1.4 var(--font-heading); }
+    .archive time { font-size: var(--font-xs); }
 </style>

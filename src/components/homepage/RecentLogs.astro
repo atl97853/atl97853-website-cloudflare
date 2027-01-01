@@ -1,93 +1,40 @@
 ---
 import Panel from "@components/primitives/Panel.astro";
-import latestLogs from "@content/logs/recent_logs.json";
+import entries from "@content/logs/recent_logs.json";
+import { formatDate } from "../../utils";
 
-interface LogEntry {
-    date?: string;
-    time?: string;
-    description?: string;
-    text?: string;
-}
-
-const LOG_LIMIT = 7;
-const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-function formatDate(date: string) {
-    const match = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (!match) return date;
-
-    const [, year, month, day] = match;
-    const name = months[Number(month) - 1];
-    return name ? `${day}, ${name}, ${year}` : date;
-}
-
-const entries: LogEntry[] = latestLogs;
-const logs = [];
-
-for (const entry of entries) {
-    const date = entry.date?.trim();
-    const timestamp = date || entry.time?.trim();
-    const description = entry.description?.trim() || entry.text?.trim();
-    if (!timestamp || !description) continue;
-
-    logs.push({ timestamp, description, label: date ? formatDate(date) : timestamp });
-}
-
-const recentLogs = logs
-    .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
-    .slice(0, LOG_LIMIT);
+const logs = entries
+    .toSorted((a, b) => b.date.localeCompare(a.date) || (b.time || "").localeCompare(a.time || ""))
+    .slice(0, 7);
 ---
 
-<Panel class="recent-logs" title="Recent logs">
-    {recentLogs.length > 0 ? (
+<Panel title="Recent logs" tint="blush">
+    {logs.length ? (
         <ol>
-            {recentLogs.map(({ timestamp, label, description }) => (
+            {logs.map(({ date, time, text }) => (
                 <li>
-                    {description}
-                    <time datetime={timestamp}>{label}</time>
+                    <time datetime={time ? `${date}T${time}` : date}>
+                        {formatDate(new Date(date))}
+                        {time && <span>{time}</span>}
+                    </time>
+                    <p>{text}</p>
                 </li>
             ))}
         </ol>
-    ) : (
-        <p>No updates available at the moment.</p>
-    )}
+    ) : <p>No updates yet.</p>}
 </Panel>
 
 <style>
-    ol {
-        margin: var(--space-xs) 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    li {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        align-items: baseline;
-        column-gap: var(--space-sm);
-        padding: var(--space-xs) var(--space-md);
-        overflow-wrap: anywhere;
-    }
-
-    li + li { border-top: var(--border-width) dotted var(--border); }
-
+    ol { margin: 0; padding: 0; list-style: none; }
+    li { border-left: 2px solid var(--selection-bg); padding-left: 0.9rem; }
+    li + li { margin-top: 1.25rem; }
     time {
-        color: var(--link-main);
-        font-size: var(--font-sm);
-        font-weight: var(--fw-semibold);
-        font-variant-numeric: tabular-nums;
+        display: flex;
+        align-items: baseline;
+        gap: 0.8rem;
+        font: 700 0.975em/1.35 var(--font-heading);
+        color: var(--link-hover);
     }
-
-    p {
-        margin: var(--space-md);
-        color: var(--text-muted);
-        font-size: var(--font-sm);
-    }
-
-    @media (max-width: 38rem) {
-        li {
-            grid-template-columns: 1fr;
-            padding-inline: var(--space-sm);
-        }
-    }
+    span { font: var(--font-2xs) var(--font-mono); color: var(--text-muted); }
+    p { margin-top: 0.25rem; text-wrap: pretty; }
 </style>

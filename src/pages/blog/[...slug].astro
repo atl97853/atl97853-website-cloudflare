@@ -1,7 +1,6 @@
 ---
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import Panel from "@components/primitives/Panel.astro";
 import { formatDate } from "../../utils";
 import "../../styles/markdown.css";
 
@@ -24,32 +23,18 @@ const { Content } = await render(entry);
 ---
 
 <BaseLayout title={title} description={title}>
-    <Panel as="article" class="blog-post" title={title} headingLevel="h1">
+    <article class="page reading">
+        <a href="/blog">← All posts</a>
+        <h1>{title}</h1>
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
         <div class="markdown">
-            <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
             <Content />
         </div>
-    </Panel>
+    </article>
 </BaseLayout>
 
 <style>
-    time {
-        display: block;
-        margin-bottom: var(--space-md);
-        color: var(--text-muted);
-        font-size: var(--font-sm);
-        font-variant-numeric: tabular-nums;
-    }
-
-    @media print {
-        .blog-post {
-            border: 0;
-            background: transparent;
-            color: #111;
-            --text-strong: #111;
-            --text-muted: #333;
-            --link-main: #000;
-            --link-visited: #000;
-        }
-    }
+    article > a { display: inline-block; margin-bottom: var(--space-xl); }
+    article > h1 { margin-bottom: var(--space-xs); }
+    time { display: block; margin-bottom: var(--space-lg); }
 </style>

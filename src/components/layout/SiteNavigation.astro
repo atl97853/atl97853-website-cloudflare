@@ -1,66 +1,112 @@
 ---
-import Panel from "@components/primitives/Panel.astro";
-
+interface Props { sidebar?: boolean }
+const { sidebar } = Astro.props;
 const links = [
-    { href: "/", label: "Homepage", icon: "📁" },
-    { href: "/about", label: "About", icon: "👤" },
-    { href: "/blog", label: "Blog", icon: "📁" },
-    { href: "/coursework", label: "Coursework", icon: "📄" },
+    { href: "/", label: sidebar ? "Homepage" : "Home" },
+    { href: "/about", label: "About" },
+    { href: "/blog", label: "Blog" },
+    { href: "/coursework", label: "Coursework" },
+    { href: "/gallery", label: "Gallery" },
 ];
 
 const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
-
-function isCurrent(href: string) {
-    return path === href || (href !== "/" && path.startsWith(href + "/"));
-}
 ---
 
-<Panel as="nav" class="site-navigation" title="Navigation" aria-label="Main">
+<nav class:list={["site-navigation", { sidebar }]} aria-label="Main">
+    {sidebar && <h2>Navigation</h2>}
     <ul>
-        {links.map(({ href, label, icon }) => (
+        {links.map(({ href, label }) => (
             <li>
-                <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>
-                    <span aria-hidden="true">{icon}</span>
+                <a href={href} aria-current={path === href ? "page" : path.startsWith(href + "/") ? "location" : undefined}>
                     {label}
                 </a>
             </li>
         ))}
     </ul>
-</Panel>
+</nav>
 
 <style>
     ul {
-        margin: 0;
-        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 clamp(1.25rem, 2.7vw, 3rem);
         list-style: none;
-    }
-
-    li + li {
+        padding: 0;
         margin: 0;
-        border-top: 1px dotted var(--border);
     }
+    li { margin: 0; }
 
     a {
         display: flex;
         align-items: center;
-        gap: var(--space-sm);
-        padding: var(--space-sm);
-        font-weight: var(--fw-semibold);
+        min-height: 2.5rem;
+        color: var(--text-main);
+        font-weight: 600;
         line-height: 1.2;
         text-decoration: none;
     }
 
-    span { font-size: var(--font-sm); }
-    a:visited { color: var(--link-main); }
-    a:focus-visible { outline-offset: -2px; }
+    a[aria-current], a:hover {
+        color: var(--link-hover);
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.45em;
+    }
 
-    a[aria-current] {
+    @media (width <= 48rem) {
+        nav {
+            grid-column: 1 / -1;
+            grid-row: 2;
+        }
+        ul { justify-content: space-between; gap: 0 var(--space-sm); }
+        a { font-size: clamp(0.8125rem, 3.7vw, 1rem); min-height: 2.25rem; }
+    }
+
+    .sidebar {
+        grid-area: auto;
+        position: sticky;
+        top: var(--space-sm);
+    }
+    .sidebar ul {
+        display: block;
+        margin-top: var(--space-xs);
+    }
+    .sidebar li + li { border-top: 1px dotted var(--border); }
+
+    .sidebar a {
+        min-height: 2rem;
+        padding: var(--space-xs) var(--space-sm);
+        font: 400 var(--font-xs)/1.2 var(--font-main);
+        text-decoration: none;
+        color: var(--link-main);
+    }
+
+    .sidebar a[aria-current] {
         background: var(--surface-soft);
         box-shadow: inset 3px 0 var(--link-main);
+        font-weight: bold;
     }
 
-    a:hover {
-        background: var(--surface-hover);
+    .sidebar a:is(:hover, :focus-visible) {
+        background: var(--blush);
         color: var(--link-hover);
+        text-decoration: underline;
+        text-underline-offset: 0.16em;
+        outline-offset: -2px;
     }
+
+    @media (width <= 52rem) {
+        .sidebar { position: static; }
+        .sidebar ul {
+            display: flex;
+            justify-content: flex-start;
+            gap: 0;
+            border-block: 1px solid var(--border);
+            margin: 0;
+        }
+        .sidebar li + li { border: 0; }
+        .sidebar a[aria-current] { box-shadow: inset 0 -2px var(--link-main); }
+    }
+
+    @media (height <= 32rem) { .sidebar { position: static; } }
 </style>
