@@ -1,112 +1,72 @@
 /* Shared by blog posts and standalone Markdown pages. */
 .markdown {
-    padding: var(--space-md);
-    line-height: 1.4;
-    overflow-wrap: anywhere;
+    padding-block: var(--space-md);
+    font-size: clamp(1rem, 0.93rem + 0.25vw, 1.125rem);
+    line-height: var(--line-height-reading);
 
-    /* The panel supplies the h1. Start sections with ## in Markdown. */
-    h1, h2, h3, h4, h5, h6 {
-        margin-block: var(--space-md) var(--space-xs);
-        font-size: var(--font-sm);
-        font-weight: var(--fw-semibold);
-        line-height: 1.3;
-        text-wrap: pretty;
+    /* Limit line length while letting figures, tables and source code expand. */
+    & > :is(p, ul, ol, dl, blockquote):not(:has(img, iframe, video, embed, object)) {
+        max-width: var(--reading-width);
     }
 
-    h1, h2, h3 { font-size: var(--font-md); }
+    h1, h2, h3, h4, h5, h6 {
+        margin-block: 1.3em 0.45em;
+        scroll-margin-block-start: var(--space-sm);
+    }
 
     h1, h2 {
-        margin-block: var(--space-lg) var(--space-sm);
         padding-bottom: var(--space-xs);
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px dotted var(--border-strong);
+        color: var(--link-main);
     }
 
-    p, ul, ol { margin-block: 0 var(--space-md); }
+    h4, h5, h6 { font-size: var(--font-md); }
+
+    p, ul, ol, dl, blockquote, pre, figure, table { margin-block: 0 1em; }
     p { text-wrap: pretty; }
+    li > :is(ul, ol) { margin-block: var(--space-xs) 0; }
+    dt { color: var(--text-strong); font-weight: var(--fw-bold); }
+    dd { margin-inline-start: 1.4em; }
+    hr { margin-block: var(--space-lg); }
 
-    a { text-underline-offset: 0.16em; }
-    a:hover, a:focus-visible { text-decoration-thickness: 2px; }
-    a:focus-visible { outline-color: var(--link-main); }
-
-    /* Lists and quotations */
-    ul, ol { padding-inline-start: 1.2rem; }
-    ul { list-style: disc; }
-    ol { list-style: decimal; }
-    li + li { margin-top: 0.2rem; }
-    li > ul, li > ol { margin-block: var(--space-xs) 0; }
-
-    blockquote {
-        border-inline-start: 2px solid var(--border);
-        color: var(--text-muted);
-    }
-
-    hr {
-        height: 0;
-        margin-block: var(--space-lg);
-        border: 0;
-        border-top: 1px solid var(--border);
-    }
-
-    /* Images and embedded media */
     img {
         margin: var(--space-md) auto;
         border: 1px solid var(--border);
-        border-radius: var(--radius);
     }
 
-    figure { margin-block: var(--space-md); }
     figure img { margin-block: 0; }
 
     figcaption {
         margin-top: var(--space-xs);
         color: var(--text-muted);
-        font-size: var(--font-sm);
-        line-height: var(--line-height-reading);
+        font-size: var(--font-xs);
     }
 
-    iframe, video, embed, object {
-        width: 100%;
-        max-width: 100%;
-    }
+    iframe, video, embed, object { width: 100%; }
+    iframe { aspect-ratio: 16 / 9; height: auto; }
 
-    iframe {
-        aspect-ratio: 16 / 9;
-        height: auto;
-    }
-
-    /* Inline code and fenced code blocks */
-    code { font-variant-ligatures: none; }
-
-    code:not(pre code) {
-        padding: 0.1rem 0.3rem;
-        color: var(--text-strong);
-        background: var(--surface-hover);
-        border-radius: var(--radius);
-        font-size: 0.9em;
-    }
+    /* Preserve the syntax highlighter's token colors and whitespace. */
+    code:not(pre code) { color: var(--text-strong); }
 
     pre {
-        padding: var(--space-md);
-        background: var(--surface-hover);
-        border-color: var(--border);
-        border-radius: var(--radius);
+        line-height: 1.55;
         overflow-wrap: normal;
     }
 
     pre code {
         display: block;
         min-width: max-content;
-        font-size: inherit;
-        line-height: 1.6;
     }
 
-    /* Wide tables and equations scroll inside the article. */
+    table, .katex-display, .math-display, mjx-container[display="true"] {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
     table {
         display: block;
-        max-width: 100%;
-        margin-block: var(--space-md);
-        overflow-x: auto;
         border-collapse: collapse;
+        font-size: var(--font-sm);
     }
 
     th, td {
@@ -117,27 +77,24 @@
     }
 
     th {
+        background: var(--surface-soft);
         color: var(--text-strong);
-        font-weight: var(--fw-semibold);
-        background: var(--surface-hover);
     }
 
     .katex-display, .math-display, mjx-container[display="true"] {
-        max-width: 100%;
-        overflow-x: auto;
         overflow-y: hidden;
         padding-block: var(--space-xs);
     }
 
     & > :first-child { margin-top: 0; }
-    & > :last-child, blockquote > :last-child { margin-bottom: 0; }
+    & > :last-child, blockquote > :last-child, li > p:last-child { margin-bottom: 0; }
 }
 
-@media (max-width: 38rem) {
-    .markdown {
-        padding-inline: var(--space-sm);
+.coursework .markdown { font-size: var(--font-md); }
 
-        ul, ol { padding-inline-start: 1.1rem; }
+@media (width <= 38rem) {
+    .markdown {
+        ul, ol { padding-inline-start: 1.15em; }
         pre { padding: var(--space-sm); }
         th, td { padding: var(--space-xs); }
     }

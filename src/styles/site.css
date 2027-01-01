@@ -1,0 +1,157 @@
+/* The middle row is the only scroll area. Both bars size to their contents. */
+@media screen {
+    body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        height: 100vh;
+        height: 100dvh;
+        scroll-behavior: inherit;
+    }
+
+    .page-grid {
+        overflow: auto;
+        overscroll-behavior-y: contain;
+        scroll-behavior: inherit;
+        scroll-padding-block: var(--space-sm);
+        outline-offset: -2px;
+    }
+}
+
+.page-main { min-width: 0; }
+
+.page {
+    padding: clamp(2rem, 4vw, 4.5rem) var(--gutter);
+}
+
+.page > h1 {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    margin-bottom: var(--space-lg);
+    text-wrap: balance;
+}
+
+.reading {
+    width: min(100%, 48rem + 2 * var(--gutter));
+    margin-inline: auto;
+}
+
+time {
+    color: var(--text-muted);
+    font: var(--font-xs)/1.5 var(--font-mono);
+}
+
+.skip-link {
+    position: fixed;
+    top: var(--space-sm);
+    left: var(--space-sm);
+    z-index: 1;
+    transform: translateY(-160%);
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--page-bg);
+    color: var(--text-strong);
+}
+.skip-link:focus { transform: none; }
+
+/* Coursework retains its original sidebar, type and colors. */
+:root.coursework {
+    --font-main: "Comic Relief", "Comic Sans MS", Verdana, Tahoma, "MS UI Gothic",
+        Meiryo, "Noto Sans JP", "Liberation Sans", Arial, sans-serif;
+    --font-heading: var(--font-main);
+    --gutter: clamp(10px, 2vw, 24px);
+}
+
+:root.coursework[data-theme="light"] {
+    --page-bg: #fcf9e9;
+    --text-main: #393a34;
+    --text-muted: #605f56;
+    --text-strong: #292b26;
+    --link-main: #395e47;
+    --link-hover: #873c56;
+    --link-visited: #705368;
+    --border: #c5c5b9;
+    --border-strong: #909188;
+    --surface-soft: #ebeddf;
+    --blush: #f0e2df;
+    --selection-bg: #eac7cf;
+    --toolbar: #dcebe5;
+    --control-text: #30322c;
+    --control-face: #fcf9e9;
+    --highlight: #f9f8ee;
+}
+
+:root.coursework[data-theme="dark"] {
+    --page-bg: #292a29;
+    --text-main: #e3e1d6;
+    --text-muted: #c4c2b8;
+    --text-strong: #faf5de;
+    --border: #565751;
+    --border-strong: #767871;
+    --surface-soft: #3d403b;
+    --blush: #484140;
+    --toolbar: #34354d;
+    --control-text: #f8f3de;
+    --control-face: #323331;
+    --highlight: #51534e;
+}
+
+.coursework {
+    body { font-size: var(--font-sm); }
+    .reading { width: auto; padding: 0; margin: 0; }
+    .page > h1 { margin: 0; }
+    hr { border-bottom-color: var(--highlight); }
+
+    .page-grid {
+        display: grid;
+        align-items: start;
+        align-content: start;
+        grid-template-columns: clamp(13rem, 20vw, 15rem) minmax(0, 1fr);
+        gap: clamp(12px, 2vw, 28px);
+        padding: var(--space-sm) var(--gutter) var(--space-xl);
+    }
+
+    .page > h1, .site-navigation h2 {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        padding-block: var(--space-xs);
+        font-size: clamp(var(--font-xl), 3vw, var(--font-2xl));
+        line-height: 1.35;
+    }
+
+    .site-navigation h2 {
+        font-size: var(--font-md);
+        color: var(--link-main);
+    }
+
+    h1::after, .site-navigation h2::after {
+        content: "";
+        flex: 1 0 var(--space-md);
+        border-top: 2px dotted var(--border-strong);
+    }
+
+    @media (width <= 52rem) {
+        .page-grid {
+            grid-template-columns: minmax(0, 1fr);
+            gap: var(--space-md);
+            padding-block: var(--space-xs) var(--space-lg);
+        }
+        .site-navigation h2 { display: none; }
+    }
+
+    @media (height <= 32rem) {
+        .page-grid { padding-top: var(--space-xs); }
+    }
+}
+
+@media print {
+    .skip-link, .site-header, .site-footer, .site-navigation, .music-player { display: none; }
+    .coursework .page-grid, .page { display: block; padding: 0; width: auto; }
+    :root[data-theme] {
+        --page-bg: white;
+        --text-main: #111;
+        --text-strong: #111;
+        --text-muted: #333;
+        --link-main: #000;
+        --link-visited: #000;
+    }
+}
