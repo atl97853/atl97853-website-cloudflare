@@ -1,10 +1,11 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
-import SiteNavigation from "@components/layout/SiteNavigation.astro";
 import RecentPosts from "@components/blogs/RecentPosts.astro";
 ---
 
-<BaseLayout title="Blog" description="Recent blog posts by Atl.">
-    <SiteNavigation slot="sidebar" />
-    <RecentPosts />
+<BaseLayout title="Blog" description="All blog posts by Atl.">
+    <section class="page reading">
+        <h1>Blog</h1>
+        <RecentPosts />
+    </section>
 </BaseLayout>
