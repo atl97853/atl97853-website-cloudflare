@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-import sky from "@images/assets/sky.webp";
+import bannerImage from "@images/assets/nevado-panorama.webp";
 import SiteHeader from "@components/layout/SiteHeader.astro";
 import SiteFooter from "@components/layout/SiteFooter.astro";
 import SiteNavigation from "@components/layout/SiteNavigation.astro";
@@ -11,19 +11,20 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
-const home = Astro.url.pathname === "/";
-const coursework = /^\/coursework(?:\/|$)/.test(Astro.url.pathname);
-const canonicalURL = Astro.site && new URL(Astro.url.pathname, Astro.site);
+const { pathname } = Astro.url;
+const isHomePage = pathname === "/";
+const isCourseworkPage = /^\/coursework(?:\/|$)/.test(pathname);
+const canonicalURL = Astro.site && new URL(pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light" class:list={{ coursework }}>
+<html lang="en" data-theme="light" class:list={{ coursework: isCourseworkPage }}>
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content={description} />
         <meta name="color-scheme" content="light dark" />
-        <meta name="theme-color" content={coursework ? "#fcf9e9" : "#fffdf6"} />
+        <meta name="theme-color" content={isCourseworkPage ? "#fcf9e9" : "#fffdf6"} />
         {canonicalURL && <link rel="canonical" href={canonicalURL} />}
         <title>{title}</title>
 
@@ -40,13 +41,19 @@ const canonicalURL = Astro.site && new URL(Astro.url.pathname, Astro.site);
     </head>
     <body>
         <a class="skip-link" href="#main-content">Skip to content</a>
-        <SiteHeader sidebar={coursework} />
+        <SiteHeader sidebar={isCourseworkPage} />
         <div class="page-grid" role="region" aria-label="Page content" tabindex="0">
-            {coursework && <SiteNavigation sidebar />}
+            {isCourseworkPage && <SiteNavigation sidebar />}
             <main class="page-main" id="main-content" tabindex="-1">
-                {!coursework && (
-                    <img class:list={["sky", { home }]} src={sky.src}
-                         width={sky.width} height={sky.height} alt="" fetchpriority="high" />
+                {!isCourseworkPage && (
+                    <img
+                        class:list={["banner", { home: isHomePage }]}
+                        src={bannerImage.src}
+                        width={bannerImage.width}
+                        height={bannerImage.height}
+                        alt=""
+                        fetchpriority="high"
+                    />
                 )}
                 <slot />
             </main>
@@ -56,14 +63,22 @@ const canonicalURL = Astro.site && new URL(Astro.url.pathname, Astro.site);
 </html>
 
 <style>
-    .sky {
+    .banner {
         width: 100%;
         height: clamp(4.5rem, 7vw, 8rem);
         object-fit: cover;
-        object-position: 50% 53%;
+        object-position: center 18%;
     }
-    .sky.home { height: clamp(7rem, 13vw, 15rem); }
-    :global([data-theme="dark"]) .sky { filter: brightness(0.68) saturate(0.85) hue-rotate(12deg); }
 
-    @media print { .sky { display: none; } }
+    .banner.home {
+        height: clamp(7rem, 13vw, 15rem);
+    }
+
+    :global([data-theme="dark"]) .banner {
+        filter: brightness(0.68) saturate(0.85) hue-rotate(12deg);
+    }
+
+    @media print {
+        .banner { display: none; }
+    }
 </style>
